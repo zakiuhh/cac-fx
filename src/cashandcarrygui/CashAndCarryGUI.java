@@ -41,7 +41,7 @@ public class CashAndCarryGUI extends Application {
     }
 
     private void showLoginScreen() {
-        Label welcomeLabel = new Label("Welcome to Punjab Cash & Carry");
+        Label welcomeLabel = new Label("Welcome to Cash & Carry");
         Label roleLabel = new Label("Select Role:");
         Button adminButton = new Button("Admin");
         Button cashierButton = new Button("Cashier");
@@ -74,7 +74,7 @@ public class CashAndCarryGUI extends Application {
         HBox roleButtons = new HBox(10, adminButton, cashierButton);roleButtons.setStyle("-fx-alignment: center;");VBox vbox = new VBox(10, welcomeLabel, usernameLabel, usernameField, roleLabel, roleButtons, errorLabel);
         vbox.setStyle("-fx-padding: 20; -fx-alignment: center;");
         Scene scene = new Scene(vbox, 350, 320);
-        primaryStage.setTitle("Punjab Cash & Carry");
+        primaryStage.setTitle("Cash & Carry");
         primaryStage.setScene(scene);
         primaryStage.show();
     }
