@@ -366,7 +366,7 @@ public class CashAndCarryGUI extends Application {
             String line = p.getName() + " (Qty: " + qtyBought + ") = Rs. " + subtotal;
             receiptLines.add(line);
         }
-        Label label = new Label("PUNJAB CASH & CARRY RECEIPT");
+        Label label = new Label("CASH & CARRY RECEIPT");
         Label dateLabel = new Label("Date/Time: " + java.time.LocalDateTime.now());
         javafx.scene.control.ListView<String> receiptView = new javafx.scene.control.ListView<>();
         for (String line : receiptLines) {
