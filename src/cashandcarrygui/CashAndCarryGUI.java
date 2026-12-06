@@ -10,9 +10,11 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
 import javafx.scene.layout.HBox;
+import javafx.scene.text.Text;
 import javafx.stage.Stage;
 import javafx.scene.control.TextField;
 import java.util.List;
+import static javafx.application.Application.launch;
 
 /**
  *
@@ -38,6 +40,26 @@ public class CashAndCarryGUI extends Application {
         inventory.add(new Product("P102", "Flour (10kg)", 1100.0, 5));
         inventory.add(new Product("P103", "Cooking Oil (1L)", 550.0, 0));
         showLoginScreen();
+    }
+
+    // Uses the Displayable interface: every Product is treated as a Displayable
+    private String getInventoryText() {
+        if (inventory.isEmpty()) {
+            return "No products in inventory.";
+        }
+        String text = "";
+        for (Displayable d : inventory) {
+            text = text + d.getDisplayText() + "\n";
+        }
+        return text;
+    }
+
+    private String getCartText() {
+        String text = "";
+        for (CartItem item : cart) {
+            text = text + item.getProduct().getName() + " (Qty: " + item.getQuantity() + ") = Rs. " + item.getSubtotal() + "\n";
+        }
+        return text;
     }
 
     private void showLoginScreen() {
@@ -71,7 +93,12 @@ public class CashAndCarryGUI extends Application {
             showCashierMenu();
         });
 
-        HBox roleButtons = new HBox(10, adminButton, cashierButton);roleButtons.setStyle("-fx-alignment: center;");VBox vbox = new VBox(10, welcomeLabel, usernameLabel, usernameField, roleLabel, roleButtons, errorLabel);
+        HBox roleButtons = new HBox(10);
+        roleButtons.getChildren().addAll(adminButton, cashierButton);
+        roleButtons.setStyle("-fx-alignment: center;");
+
+        VBox vbox = new VBox(10);
+        vbox.getChildren().addAll(welcomeLabel, usernameLabel, usernameField, roleLabel, roleButtons, errorLabel);
         vbox.setStyle("-fx-padding: 20; -fx-alignment: center;");
         Scene scene = new Scene(vbox, 350, 320);
         primaryStage.setTitle("Cash & Carry");
@@ -93,7 +120,8 @@ public class CashAndCarryGUI extends Application {
         deleteProductBtn.setOnAction(e -> showDeleteProductScreen());
         logoutBtn.setOnAction(e -> showLoginScreen());
 
-        VBox vbox = new VBox(10, label, viewInventoryBtn, restockBtn, addProductBtn, deleteProductBtn, logoutBtn);
+        VBox vbox = new VBox(10);
+        vbox.getChildren().addAll(label, viewInventoryBtn, restockBtn, addProductBtn, deleteProductBtn, logoutBtn);
         vbox.setStyle("-fx-padding: 20; -fx-alignment: center;");
         Scene scene = new Scene(vbox, 350, 300);
         primaryStage.setScene(scene);
@@ -101,23 +129,21 @@ public class CashAndCarryGUI extends Application {
 
     private void showInventoryScreen(boolean backToAdmin) {
         Label label = new Label("--- Current Store Inventory & Stock Details ---");
-        javafx.scene.control.ListView<String> listView = new javafx.scene.control.ListView<>();
-        for (Product p : inventory) {
-            String stockStatus = (p.getStockQuantity() > 0) ? (p.getStockQuantity() + " units") : "[OUT OF STOCK]";
-            listView.getItems().add("ID: " + p.getProductId() + " | Name: " + p.getName() + " | Price: Rs. " + p.getPrice() + " | Stock: " + stockStatus);
-        }
+        Text inventoryText = new Text(getInventoryText());
         Button backBtn = new Button("Back");
         backBtn.setOnAction(e -> {
             if (backToAdmin) showAdminMenu(); else showCashierMenu();
         });
-        VBox vbox = new VBox(10, label, listView, backBtn);
+        VBox vbox = new VBox(10);
+        vbox.getChildren().addAll(label, inventoryText, backBtn);
         vbox.setStyle("-fx-padding: 20; -fx-alignment: center;");
-        Scene scene = new Scene(vbox, 500, 350);
+        Scene scene = new Scene(vbox, 620, 350);
         primaryStage.setScene(scene);
     }
 
     private void showRestockScreen() {
         Label label = new Label("Restock Product");
+        Text listText = new Text(getInventoryText());
         Label idLabel = new Label("Enter Product ID to Restock:");
         TextField idField = new TextField();
         Label qtyLabel = new Label("Enter quantity to add:");
@@ -140,6 +166,8 @@ public class CashAndCarryGUI extends Application {
                         }
                         p.setStockQuantity(p.getStockQuantity() + qty);
                         msgLabel.setText("Stock successfully re-entered! New Quantity: " + p.getStockQuantity());
+                        // Also update the displayed list
+                        listText.setText(getInventoryText());
                         return;
                     }
                 }
@@ -149,9 +177,10 @@ public class CashAndCarryGUI extends Application {
             }
         });
         backBtn.setOnAction(e -> showAdminMenu());
-        VBox vbox = new VBox(10, label, idLabel, idField, qtyLabel, qtyField, restockBtn, msgLabel, backBtn);
+        VBox vbox = new VBox(10);
+        vbox.getChildren().addAll(label, listText, idLabel, idField, qtyLabel, qtyField, restockBtn, msgLabel, backBtn);
         vbox.setStyle("-fx-padding: 20; -fx-alignment: center;");
-        Scene scene = new Scene(vbox, 400, 350);
+        Scene scene = new Scene(vbox, 620, 480);
         primaryStage.setScene(scene);
     }
 
@@ -197,7 +226,8 @@ public class CashAndCarryGUI extends Application {
             }
         });
         backBtn.setOnAction(e -> showAdminMenu());
-        VBox vbox = new VBox(10, label, idLabel, idField, nameLabel, nameField, priceLabel, priceField, qtyLabel, qtyField, addBtn, msgLabel, backBtn);
+        VBox vbox = new VBox(10);
+        vbox.getChildren().addAll(label, idLabel, idField, nameLabel, nameField, priceLabel, priceField, qtyLabel, qtyField, addBtn, msgLabel, backBtn);
         vbox.setStyle("-fx-padding: 20; -fx-alignment: center;");
         Scene scene = new Scene(vbox, 400, 500);
         primaryStage.setScene(scene);
@@ -206,11 +236,7 @@ public class CashAndCarryGUI extends Application {
     private void showDeleteProductScreen() {
         Label label = new Label("Delete Product");
 
-        javafx.scene.control.ListView<String> listView = new javafx.scene.control.ListView<>();
-        for (Product p : inventory) {
-            String stockStatus = (p.getStockQuantity() > 0) ? (p.getStockQuantity() + " units") : "[OUT OF STOCK]";
-            listView.getItems().add("ID: " + p.getProductId() + " | Name: " + p.getName() + " | Price: Rs. " + p.getPrice() + " | Stock: " + stockStatus);
-        }
+        Text listText = new Text(getInventoryText());
 
         Label idLabel = new Label("Enter Product ID to delete from store:");
         TextField idField = new TextField();
@@ -231,12 +257,8 @@ public class CashAndCarryGUI extends Application {
             }
             if (removed) {
                 msgLabel.setText("Product successfully deleted from inventory.");
-                // Also update the list view
-                listView.getItems().clear();
-                for (Product p : inventory) {
-                    String stockStatus = (p.getStockQuantity() > 0) ? (p.getStockQuantity() + " units") : "[OUT OF STOCK]";
-                    listView.getItems().add("ID: " + p.getProductId() + " | Name: " + p.getName() + " | Price: Rs. " + p.getPrice() + " | Stock: " + stockStatus);
-                }
+                // Also update the displayed list
+                listText.setText(getInventoryText());
             } else {
                 msgLabel.setText("Product ID not found.");
             }
@@ -244,9 +266,10 @@ public class CashAndCarryGUI extends Application {
 
         backBtn.setOnAction(e -> showAdminMenu());
 
-        VBox vbox = new VBox(10, label, listView, idLabel, idField, deleteBtn, msgLabel, backBtn);
+        VBox vbox = new VBox(10);
+        vbox.getChildren().addAll(label, listText, idLabel, idField, deleteBtn, msgLabel, backBtn);
         vbox.setStyle("-fx-padding: 20; -fx-alignment: center;");
-        Scene scene = new Scene(vbox, 500, 400);
+        Scene scene = new Scene(vbox, 620, 400);
         primaryStage.setScene(scene);
     }
 
@@ -261,7 +284,8 @@ public class CashAndCarryGUI extends Application {
         billingBtn.setOnAction(e -> showBillingScreen());
         logoutBtn.setOnAction(e -> showLoginScreen());
 
-        VBox vbox = new VBox(10, label, viewInventoryBtn, billingBtn, logoutBtn);
+        VBox vbox = new VBox(10);
+        vbox.getChildren().addAll(label, viewInventoryBtn, billingBtn, logoutBtn);
         vbox.setStyle("-fx-padding: 20; -fx-alignment: center;");
         Scene scene = new Scene(vbox, 350, 220);
         primaryStage.setScene(scene);
@@ -270,11 +294,7 @@ public class CashAndCarryGUI extends Application {
     private void showBillingScreen() {
         cart.clear();
         Label label = new Label("--- Billing Counter ---");
-        javafx.scene.control.ListView<String> listView = new javafx.scene.control.ListView<>();
-        for (Product p : inventory) {
-            String stockStatus = (p.getStockQuantity() > 0) ? (p.getStockQuantity() + " units") : "[OUT OF STOCK]";
-            listView.getItems().add("ID: " + p.getProductId() + " | Name: " + p.getName() + " | Price: Rs. " + p.getPrice() + " | Stock: " + stockStatus);
-        }
+        Text listText = new Text(getInventoryText());
         Label idLabel = new Label("Enter Product ID to buy (or type 'done' to checkout):");
         TextField idField = new TextField();
         Label qtyLabel = new Label("Enter required quantity:");
@@ -283,7 +303,7 @@ public class CashAndCarryGUI extends Application {
         Button addBtn = new Button("Add to Cart");
         Button checkoutBtn = new Button("Checkout");
         Button backBtn = new Button("Back");
-        javafx.scene.control.ListView<String> cartView = new javafx.scene.control.ListView<>();
+        Text cartText = new Text();
         addBtn.setOnAction(e -> {
             String id = idField.getText().trim();
             String qtyStr = qtyField.getText().trim();
@@ -332,20 +352,18 @@ public class CashAndCarryGUI extends Application {
                 }
                 double currentSubtotal = selectedProduct.getPrice() * qty;
                 msgLabel.setText("Added to cart --> " + selectedProduct.getName() + " (Qty: " + qty + ") = Rs. " + currentSubtotal);
-                // Update cart view
-                cartView.getItems().clear();
-                for (CartItem item : cart) {
-                    cartView.getItems().add(item.getProduct().getName() + " (Qty: " + item.getQuantity() + ") = Rs. " + item.getSubtotal());
-                }
+                // Update cart display
+                cartText.setText(getCartText());
             } catch (NumberFormatException ex) {
                 msgLabel.setText("Invalid quantity!");
             }
         });
         checkoutBtn.setOnAction(e -> showReceiptScreen());
         backBtn.setOnAction(e -> showCashierMenu());
-        VBox vbox = new VBox(10, label, listView, idLabel, idField, qtyLabel, qtyField, addBtn, msgLabel, new Label("Cart Items:"), cartView, checkoutBtn, backBtn);
+        VBox vbox = new VBox(10);
+        vbox.getChildren().addAll(label, listText, idLabel, idField, qtyLabel, qtyField, addBtn, msgLabel, new Label("Cart Items:"), cartText, checkoutBtn, backBtn);
         vbox.setStyle("-fx-padding: 20; -fx-alignment: center;");
-        Scene scene = new Scene(vbox, 500, 600);
+        Scene scene = new Scene(vbox, 620, 600);
         primaryStage.setScene(scene);
     }
 
@@ -355,7 +373,7 @@ public class CashAndCarryGUI extends Application {
             return;
         }
         double grandTotal = 0.0;
-        java.util.List<String> receiptLines = new java.util.ArrayList<>();
+        String receiptLines = "";
         for (CartItem item : cart) {
             Product p = item.getProduct();
             int qtyBought = item.getQuantity();
@@ -363,20 +381,16 @@ public class CashAndCarryGUI extends Application {
             p.setStockQuantity(p.getStockQuantity() - qtyBought);
             double subtotal = item.getSubtotal();
             grandTotal += subtotal;
-            String line = p.getName() + " (Qty: " + qtyBought + ") = Rs. " + subtotal;
-            receiptLines.add(line);
+            receiptLines = receiptLines + "* " + p.getName() + " (Qty: " + qtyBought + ") = Rs. " + subtotal + "\n";
         }
         Label label = new Label("CASH & CARRY RECEIPT");
         Label dateLabel = new Label("Date/Time: " + java.time.LocalDateTime.now());
-        javafx.scene.control.ListView<String> receiptView = new javafx.scene.control.ListView<>();
-        for (String line : receiptLines) {
-            receiptView.getItems().add("* " + line);
-        }
+        Text receiptText = new Text(receiptLines);
         Label totalLabel = new Label("GRAND TOTAL AMOUNT: Rs. " + grandTotal);
-        Label savedLabel = new Label("[System]: Receipt successfully saved to da-receipt.txt");
         Button doneBtn = new Button("Done");
         doneBtn.setOnAction(e -> showCashierMenu());
-        VBox vbox = new VBox(10, label, dateLabel, receiptView, totalLabel, savedLabel, doneBtn);
+        VBox vbox = new VBox(10);
+        vbox.getChildren().addAll(label, dateLabel, receiptText, totalLabel, doneBtn);
         vbox.setStyle("-fx-padding: 20; -fx-alignment: center;");
         Scene scene = new Scene(vbox, 500, 400);
         primaryStage.setScene(scene);

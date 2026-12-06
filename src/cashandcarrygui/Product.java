@@ -41,10 +41,15 @@ public class Product implements Displayable {
         this.stockQuantity = stockQuantity; 
     }
 
-    //overriding the method of interface
+    //overriding the methods of interface
+    @Override
+    public String getDisplayText() {
+        String stockStatus = (stockQuantity > 0) ? (stockQuantity + " units") : "[OUT OF STOCK]";
+        return "ID: " + productId + " | Name: " + name + " | Price: Rs. " + price + " | Stock: " + stockStatus;
+    }
+
     @Override
     public void displayInfo() {
-        String stockStatus = (stockQuantity > 0) ? (stockQuantity + " units") : "[OUT OF STOCK]";
-        System.out.println("ID: " + productId + " | Name: " + name + " | Price: Rs. " + price + " | Stock: " + stockStatus);
+        System.out.println(getDisplayText());
     }
 }
