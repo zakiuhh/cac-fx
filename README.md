@@ -149,6 +149,6 @@ Generated Javadoc is included in [`docs/index.html`](docs/index.html). Open that
 
 ## Contributors
 
-- Ufaq (009)
-- Mojiz (044)
+- Ufaq SP26-BCS-009 ([Github](https://github.com/ufaq-spec))
+- Mojiz SP26-BCS-044 ([Github](https://github.com/beepmojiz), [LinkedIn](https://linkedin.com/in/mk12584))
 - Zaki SP26-BCS-048 ([Portfolio](https://zakiuhh.vercel.app), [Github](https://github.com/zakiuhh))
