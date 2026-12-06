@@ -10,5 +10,6 @@ package cashandcarrygui;
  */
 
 public interface Displayable {
-    void displayInfo();
+    void displayInfo(); //console pay same info print karnay kay leayyy
+    String getDisplayText(); //gui main print karnay kay leayyy
 }
